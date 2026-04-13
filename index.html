@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cinemática — Física del Movimiento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=JetBrains+Mono:wght@300;400;600&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left:'$$',right:'$$',display:true},
+      {left:'$',right:'$',display:false}
+    ]
+  });"></script>
+
+<style>
+  :root {
+    --ink: #0d0d0d;
+    --paper: #f5f0e8;
+    --cream: #ede8dc;
+    --amber: #c8860a;
+    --amber-light: #e8a820;
+    --amber-pale: #f5d890;
+    --red: #b83232;
+    --blue: #1a4a7a;
+    --blue-light: #2d6bb0;
+    --green: #1a5c2a;
+    --grid: rgba(13,13,13,0.08);
+    --border: rgba(13,13,13,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Crimson Pro', Georgia, serif;
+    font-size: 19px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* === GRAIN OVERLAY === */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 9999;
+    pointer-events: none;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  }
+
+  /* === GRID BACKGROUND === */
+  body::after {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  /* === NAVBAR === */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0 3rem;
+    height: 52px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border-bottom: 2px solid var(--amber);
+  }
+
+  nav .nav-logo { font-weight: 600; color: var(--amber-light); }
+
+  nav ul {
+    list-style: none; display: flex; gap: 2rem;
+  }
+  nav ul li a {
+    color: var(--paper); text-decoration: none; opacity: 0.7;
+    transition: opacity 0.2s, color 0.2s;
+  }
+  nav ul li a:hover { opacity: 1; color: var(--amber-light); }
+
+  /* === HERO === */
+  #hero {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: flex-start;
+    padding: 8rem 6rem 4rem;
+    overflow: hidden;
+  }
+
+  .hero-bg-text {
+    position: absolute;
+    right: -2rem; top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Playfair Display', serif;
+    font-size: 28vw;
+    font-weight: 900;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(13,13,13,0.06);
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+    animation: drift 20s ease-in-out infinite alternate;
+  }
+
+  @keyframes drift {
+    from { transform: translateY(-50%) translateX(0); }
+    to   { transform: translateY(-52%) translateX(-1.5%); }
+  }
+
+  .hero-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--amber);
+    margin-bottom: 1.2rem; position: relative; z-index: 1;
+    opacity: 0; animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  h1.hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 7vw, 7rem);
+    font-weight: 900;
+    line-height: 1.0;
+    position: relative; z-index: 1;
+    opacity: 0; animation: fadeUp 0.9s 0.4s forwards;
+  }
+
+  h1.hero-title em {
+    font-style: italic; color: var(--amber);
+  }
+
+  .hero-sub {
+    max-width: 540px;
+    margin-top: 2rem;
+    font-size: 1.15rem;
+    color: rgba(13,13,13,0.65);
+    position: relative; z-index: 1;
+    opacity: 0; animation: fadeUp 0.9s 0.6s forwards;
+  }
+
+  .hero-divider {
+    width: 80px; height: 3px;
+    background: var(--amber);
+    margin: 2.5rem 0;
+    position: relative; z-index: 1;
+    opacity: 0; animation: fadeUp 0.9s 0.8s forwards;
+  }
+
+  .hero-scroll {
+    display: flex; align-items: center; gap: 0.8rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--ink); opacity: 0.4;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.9s 1s forwards, pulse 2s 2s infinite;
+  }
+
+  .hero-scroll::before {
+    content: '↓'; font-size: 1.2rem;
+    animation: bounce 1.5s 2s infinite;
+  }
+
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(4px); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* === CANVAS ANIMACIÓN HERO === */
+  #hero-canvas {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 180px; z-index: 1;
+    pointer-events: none;
+  }
+
+  /* === SECTIONS === */
+  .section {
+    position: relative; z-index: 1;
+    padding: 6rem 6rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .section:nth-child(even) { background: var(--cream); }
+
+  .section-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--amber);
+    margin-bottom: 0.5rem;
+  }
+
+  h2.section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 700; line-height: 1.1;
+    margin-bottom: 2.5rem;
+  }
+
+  h3.subsection {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; font-weight: 700;
+    margin: 3rem 0 1rem;
+    padding-left: 1rem;
+    border-left: 3px solid var(--amber);
+  }
+
+  p { margin-bottom: 1.2rem; }
+
+  /* === CONTENT GRID === */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+    margin-top: 2rem;
+  }
+
+  .content-grid.wide { grid-template-columns: 3fr 2fr; }
+  .content-grid.narrow { grid-template-columns: 2fr 3fr; }
+
+  @media (max-width: 900px) {
+    .content-grid, .content-grid.wide, .content-grid.narrow {
+      grid-template-columns: 1fr;
+    }
+    .section { padding: 4rem 2rem; }
+    #hero { padding: 8rem 2rem 4rem; }
+    nav { padding: 0 1.5rem; }
+  }
+
+  /* === DEFINITION BOXES === */
+  .def-box {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 1.8rem 2rem;
+    margin: 2rem 0;
+    position: relative;
+    border-left: 4px solid var(--amber);
+  }
+
+  .def-box .def-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--amber-light);
+    margin-bottom: 0.6rem;
+  }
+
+  .def-box p { color: rgba(245,240,232,0.85); margin-bottom: 0; }
+
+  /* === FORMULA BOXES === */
+  .formula-box {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-top: 3px solid var(--amber);
+    padding: 1.5rem 2rem;
+    margin: 1.5rem 0;
+    text-align: center;
+    box-shadow: 4px 4px 0 rgba(13,13,13,0.06);
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+
+  .formula-box:hover {
+    box-shadow: 6px 6px 0 rgba(200,134,10,0.25);
+    transform: translate(-1px,-1px);
+  }
+
+  .formula-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--amber);
+    display: block; margin-bottom: 0.8rem;
+  }
+
+  /* === CONCEPT CARDS === */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    margin: 2rem 0;
+  }
+
+  .card {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .card::before {
+    content: attr(data-num);
+    position: absolute; top: -0.5rem; right: 0.8rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem; font-weight: 900;
+    color: rgba(13,13,13,0.04);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(13,13,13,0.12); }
+
+  .card-icon {
+    width: 36px; height: 36px;
+    background: var(--amber);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; margin-bottom: 1rem;
+  }
+
+  .card h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .card p { font-size: 0.9rem; color: rgba(13,13,13,0.7); margin: 0; }
+
+  /* === CANVAS CONTAINERS === */
+  .canvas-wrap {
+    background: white;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .canvas-wrap canvas {
+    display: block; width: 100%; height: auto;
+  }
+
+  .canvas-label {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.5rem 1rem;
+  }
+
+  /* === INTERACTIVE SLIDERS === */
+  .sim-controls {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 1.5rem 1.8rem;
+    margin-top: 0;
+  }
+
+  .sim-controls label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--amber-light);
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .sim-controls input[type=range] {
+    width: 100%;
+    -webkit-appearance: none;
+    height: 3px;
+    background: rgba(245,240,232,0.2);
+    outline: none; margin: 0.4rem 0 1.2rem;
+  }
+
+  .sim-controls input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px; height: 14px;
+    background: var(--amber-light);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .sim-btn {
+    background: var(--amber);
+    color: var(--ink);
+    border: none;
+    padding: 0.6rem 1.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-right: 0.5rem;
+    transition: background 0.2s;
+  }
+
+  .sim-btn:hover { background: var(--amber-light); }
+  .sim-btn.secondary { background: rgba(245,240,232,0.1); color: var(--paper); }
+  .sim-btn.secondary:hover { background: rgba(245,240,232,0.2); }
+
+  /* === TABLE === */
+  table {
+    width: 100%; border-collapse: collapse;
+    margin: 1.5rem 0;
+    font-size: 0.9rem;
+  }
+
+  th {
+    background: var(--ink); color: var(--paper);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.8rem 1rem; text-align: left;
+  }
+
+  td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: rgba(13,13,13,0.03); }
+
+  /* === QUOTE / NOTA === */
+  .nota {
+    border-left: 3px solid var(--blue);
+    padding: 1rem 1.5rem;
+    background: rgba(26,74,122,0.06);
+    margin: 2rem 0;
+    font-style: italic;
+    font-size: 0.95rem;
+  }
+
+  .nota strong {
+    font-style: normal;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--blue);
+    display: block; margin-bottom: 0.4rem;
+  }
+
+  /* === TIMELINE === */
+  .timeline {
+    position: relative; padding-left: 2rem; margin: 2rem 0;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 2px; background: var(--amber);
+  }
+
+  .timeline-item {
+    position: relative; margin-bottom: 2rem;
+    opacity: 0; transform: translateX(-10px);
+    transition: opacity 0.5s, transform 0.5s;
+  }
+
+  .timeline-item.visible {
+    opacity: 1; transform: translateX(0);
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute; left: -2.45rem; top: 0.4rem;
+    width: 10px; height: 10px;
+    background: var(--amber); border-radius: 50%;
+    border: 2px solid var(--paper);
+  }
+
+  .timeline-item h4 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700; font-size: 1.05rem;
+  }
+
+  .timeline-item p { font-size: 0.9rem; color: rgba(13,13,13,0.65); margin: 0.3rem 0 0; }
+
+  /* === FOOTER === */
+  footer {
+    background: var(--ink); color: var(--paper);
+    text-align: center; padding: 3rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.12em;
+    text-transform: uppercase; opacity: 0.7;
+    position: relative; z-index: 1;
+  }
+
+  /* === SCROLL REVEAL === */
+  .reveal {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* === HIGHLIGHT === */
+  mark {
+    background: var(--amber-pale);
+    padding: 0 0.2em;
+  }
+
+  /* === GALILEO SPECIAL === */
+  .galileo-container {
+    display: flex; gap: 2rem; align-items: center;
+    background: var(--ink); color: var(--paper);
+    padding: 2rem; margin: 2rem 0;
+  }
+
+  .galileo-quote {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; font-style: italic;
+    border-left: 3px solid var(--amber);
+    padding-left: 1.5rem; flex: 1;
+  }
+
+  .galileo-attr {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--amber-light);
+    display: block; margin-top: 0.5rem;
+  }
+
+  .katex-display { overflow-x: auto; overflow-y: hidden; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-logo">Física · Cinemática</span>
+  <ul>
+    <li><a href="#conceptos">Conceptos</a></li>
+    <li><a href="#galileo">Galileo</a></li>
+    <li><a href="#mru">M.R.U.</a></li>
+    <li><a href="#mrua">M.R.U.A.</a></li>
+  </ul>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<section id="hero">
+  <div class="hero-bg-text">v</div>
+  <div class="hero-label">Física — Unidad I</div>
+  <h1 class="hero-title">La <em>Cinemática</em><br>del Movimiento</h1>
+  <div class="hero-divider"></div>
+  <p class="hero-sub">El estudio riguroso de cómo los objetos se mueven en el espacio y el tiempo: posición, velocidad, aceleración y las leyes que los gobiernan.</p>
+  <div class="hero-scroll">Desplazarse para explorar</div>
+  <canvas id="hero-canvas"></canvas>
+</section>
+
+<!-- ===================== 1. CONCEPTOS FUNDAMENTALES ===================== -->
+<section class="section" id="conceptos">
+  <div class="section-number">— Sección 01</div>
+  <h2 class="section-title">Conceptos Fundamentales</h2>
+
+  <div class="content-grid wide">
+    <div>
+      <p>La <strong>cinemática</strong> es la rama de la mecánica que describe el movimiento de los cuerpos sin considerar las causas que lo producen. Para describir cualquier movimiento necesitamos definir con precisión varios conceptos.</p>
+
+      <!-- Sistema de Referencia -->
+      <h3 class="subsection reveal">Sistema de Referencia</h3>
+      <p class="reveal">Un <mark>sistema de referencia</mark> es el conjunto formado por un observador y un sistema de coordenadas asociado a él, desde el cual se realiza la descripción del movimiento. El movimiento no tiene sentido absoluto: siempre es relativo a un sistema de referencia elegido.</p>
+
+      <div class="def-box reveal">
+        <div class="def-label">Definición formal</div>
+        <p>Se dice que un cuerpo está en <strong>movimiento</strong> respecto de un sistema de referencia si su posición cambia con el tiempo. De lo contrario, está en <strong>reposo</strong>. Ambos estados son relativos al observador.</p>
+      </div>
+
+      <!-- Trayectoria y Posición -->
+      <h3 class="subsection reveal">Posición y Trayectoria</h3>
+      <p class="reveal">La <strong>posición</strong> de un objeto es el vector que lo ubica respecto al origen del sistema de referencia. La <strong>trayectoria</strong> es la curva geométrica que une todos los puntos por los que pasa el objeto durante su movimiento.</p>
+
+      <!-- Distancia y Desplazamiento -->
+      <h3 class="subsection reveal">Distancia y Desplazamiento</h3>
+      <p class="reveal">Estos dos conceptos son frecuentemente confundidos, pero son fundamentalmente distintos:</p>
+
+      <table class="reveal">
+        <thead>
+          <tr><th>Magnitud</th><th>Tipo</th><th>Definición</th><th>Símbolo</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Distancia recorrida</strong></td>
+            <td>Escalar</td>
+            <td>Longitud total del camino recorrido</td>
+            <td>$d$</td>
+          </tr>
+          <tr>
+            <td><strong>Desplazamiento</strong></td>
+            <td>Vectorial</td>
+            <td>Vector de posición inicial a posición final</td>
+            <td>$\vec{\Delta r}$</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="formula-box reveal">
+        <span class="formula-label">Desplazamiento</span>
+        $$\vec{\Delta r} = \vec{r}_f - \vec{r}_i$$
+      </div>
+
+      <div class="nota reveal">
+        <strong>Nota importante</strong>
+        El módulo del desplazamiento es siempre <em>menor o igual</em> que la distancia recorrida: $|\vec{\Delta r}| \leq d$. La igualdad se cumple solo cuando el movimiento es rectilíneo y en un único sentido.
+      </div>
+    </div>
+
+    <!-- CANVAS de Trayectoria -->
+    <div>
+      <div class="canvas-wrap reveal">
+        <div class="canvas-label">▶ Distancia vs. Desplazamiento</div>
+        <canvas id="canvas-trayectoria" width="440" height="320"></canvas>
+      </div>
+
+      <!-- Rapidez y Velocidad -->
+      <h3 class="subsection reveal" style="margin-top:2.5rem;">Rapidez y Velocidad</h3>
+
+      <div class="formula-box reveal">
+        <span class="formula-label">Rapidez Media</span>
+        $$v_m = \frac{d}{\Delta t} = \frac{\text{distancia recorrida}}{\text{tiempo transcurrido}}$$
+      </div>
+
+      <div class="formula-box reveal">
+        <span class="formula-label">Velocidad Media (vectorial)</span>
+        $$\vec{v}_m = \frac{\vec{\Delta r}}{\Delta t} = \frac{\vec{r}_f - \vec{r}_i}{t_f - t_i}$$
+      </div>
+
+      <div class="formula-box reveal">
+        <span class="formula-label">Velocidad Instantánea</span>
+        $$\vec{v}(t) = \lim_{\Delta t \to 0} \frac{\vec{\Delta r}}{\Delta t} = \frac{d\vec{r}}{dt}$$
+      </div>
+
+      <div class="formula-box reveal">
+        <span class="formula-label">Aceleración Media</span>
+        $$\vec{a}_m = \frac{\Delta \vec{v}}{\Delta t} = \frac{\vec{v}_f - \vec{v}_i}{t_f - t_i}$$
+      </div>
+
+      <div class="formula-box reveal">
+        <span class="formula-label">Aceleración Instantánea</span>
+        $$\vec{a}(t) = \lim_{\Delta t \to 0} \frac{\Delta \vec{v}}{\Delta t} = \frac{d\vec{v}}{dt} = \frac{d^2\vec{r}}{dt^2}$$
+      </div>
+    </div>
+  </div>
+
+  <!-- Cards de conceptos -->
+  <div class="cards-grid" style="margin-top:3rem;">
+    <div class="card reveal" data-num="1">
+      <div class="card-icon">📍</div>
+      <h4>Posición $\vec{r}$</h4>
+      <p>Vector que indica dónde está el objeto respecto al origen. Sus componentes son coordenadas $(x, y, z)$. Unidad: metro [m].</p>
+    </div>
+    <div class="card reveal" data-num="2">
+      <div class="card-icon">➡️</div>
+      <h4>Desplazamiento $\vec{\Delta r}$</h4>
+      <p>Cambio de posición. Vector, independiente del camino recorrido. Puede ser cero aunque haya distancia recorrida.</p>
+    </div>
+    <div class="card reveal" data-num="3">
+      <div class="card-icon">🏃</div>
+      <h4>Velocidad $\vec{v}$</h4>
+      <p>Tasa de cambio de posición. Es vectorial. La rapidez es su módulo. Unidad: m/s.</p>
+    </div>
+    <div class="card reveal" data-num="4">
+      <div class="card-icon">⚡</div>
+      <h4>Aceleración $\vec{a}$</h4>
+      <p>Tasa de cambio de velocidad. Puede cambiar el módulo o la dirección del movimiento. Unidad: m/s².</p>
+    </div>
+    <div class="card reveal" data-num="5">
+      <div class="card-icon">⏱️</div>
+      <h4>Tiempo transcurrido $\Delta t$</h4>
+      <p>Intervalo entre el instante inicial y el instante final: $\Delta t = t_f - t_i$. Escalar positivo.</p>
+    </div>
+    <div class="card reveal" data-num="6">
+      <div class="card-icon">🛤️</div>
+      <h4>Distancia recorrida $d$</h4>
+      <p>Longitud total del camino, siempre positiva. Escalar. Depende de la trayectoria.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 2. RELATIVIDAD DE GALILEO ===================== -->
+<section class="section" id="galileo">
+  <div class="section-number">— Sección 02</div>
+  <h2 class="section-title">Relatividad de Galileo</h2>
+
+  <div class="galileo-container reveal">
+    <div class="galileo-quote">
+      «El movimiento es como nada si no se tiene con qué compararlo.»
+      <span class="galileo-attr">— Galileo Galilei (1564–1642)</span>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <div>
+      <p class="reveal">La <mark>relatividad galileana</mark> establece que el movimiento de un objeto depende del sistema de referencia desde el cual se observa. Para movimientos rectilíneos uniformes, las velocidades se componen mediante sumas vectoriales simples.</p>
+
+      <h3 class="subsection reveal">Transformación de Galileo</h3>
+      <p class="reveal">Consideremos dos sistemas de referencia: $S$ (fijo) y $S'$ (en movimiento con velocidad constante $\vec{v}_{S'S}$ respecto a $S$). Si un objeto tiene velocidad $\vec{v}'$ en $S'$, entonces en $S$ su velocidad es:</p>
+
+      <div class="formula-box reveal">
+        <span class="formula-label">Composición de velocidades (Galileo)</span>
+        $$\vec{v} = \vec{v}' + \vec{v}_{S'S}$$
+      </div>
+
+      <div class="def-box reveal">
+        <div class="def-label">Principio de Relatividad de Galileo</div>
+        <p>Las leyes de la mecánica son las mismas en todos los sistemas de referencia inerciales (que se mueven con velocidad constante entre sí). No hay experimento mecánico que permita distinguir entre el reposo y el movimiento rectilíneo uniforme.</p>
+      </div>
+
+      <h3 class="subsection reveal">Ejemplo ilustrativo</h3>
+      <p class="reveal">Una persona camina dentro de un tren a $2\,\text{m/s}$ hacia adelante. El tren se mueve a $30\,\text{m/s}$ respecto al suelo. Para un observador en el suelo:</p>
+
+      <div class="formula-box reveal">
+        $$v_{\text{persona/suelo}} = v_{\text{persona/tren}} + v_{\text{tren/suelo}} = 2 + 30 = 32\,\text{m/s}$$
+      </div>
+
+      <p class="reveal">Si la persona camina hacia atrás a $2\,\text{m/s}$:</p>
+
+      <div class="formula-box reveal">
+        $$v_{\text{persona/suelo}} = -2 + 30 = 28\,\text{m/s}$$
+      </div>
+
+      <div class="nota reveal">
+        <strong>Contexto histórico</strong>
+        Galileo propuso esto en el siglo XVII como argumento contra quienes afirmaban que si la Tierra se movía, deberíamos sentir ese movimiento. Esta relatividad fue luego extendida por Einstein en su Teoría Especial de la Relatividad (1905), que modifica la composición cuando las velocidades se acercan a la de la luz.
+      </div>
+    </div>
+
+    <div>
+      <div class="canvas-wrap reveal">
+        <div class="canvas-label">▶ Simulación: Relatividad del Movimiento</div>
+        <canvas id="canvas-galileo" width="440" height="340"></canvas>
+        <div class="sim-controls">
+          <label>Velocidad del tren (m/s) <span id="vt-val">20</span></label>
+          <input type="range" id="vt-slider" min="0" max="40" value="20" step="1">
+          <label>Velocidad persona en el tren (m/s) <span id="vp-val">2</span></label>
+          <input type="range" id="vp-slider" min="-10" max="10" value="2" step="1">
+          <button class="sim-btn" id="galileo-play">▶ Animar</button>
+          <button class="sim-btn secondary" id="galileo-reset">⟳ Reiniciar</button>
+        </div>
+      </div>
+
+      <div style="margin-top:1.5rem;" class="reveal">
+        <table>
+          <thead><tr><th>Sistema de referencia</th><th>Observador</th><th>Velocidad observada</th></tr></thead>
+          <tbody>
+            <tr><td>$S$ (suelo)</td><td>Fijo</td><td>$v = v' + v_{\text{tren}}$</td></tr>
+            <tr><td>$S'$ (tren)</td><td>Viajero</td><td>$v' = v - v_{\text{tren}}$</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 3. MRU ===================== -->
+<section class="section" id="mru">
+  <div class="section-number">— Sección 03</div>
+  <h2 class="section-title">Movimiento Rectilíneo Uniforme</h2>
+
+  <p class="reveal" style="max-width:760px;">El <mark>Movimiento Rectilíneo Uniforme (M.R.U.)</mark> es aquel en que un objeto se mueve en línea recta con velocidad constante, es decir, con aceleración nula. Es el caso más simple del movimiento.</p>
+
+  <div class="content-grid">
+    <div>
+      <div class="def-box reveal">
+        <div class="def-label">Condición del M.R.U.</div>
+        <p>La velocidad es constante en módulo, dirección y sentido. Por lo tanto la aceleración es identicamente nula en todo instante:</p>
+        <div style="text-align:center; margin-top:0.8rem;">$$\vec{a} = \vec{0} \qquad \vec{v} = \text{cte}$$</div>
+      </div>
+
+      <h3 class="subsection reveal">Ecuación de Itinerario (posición)</h3>
+      <p class="reveal">Integrando la velocidad constante, obtenemos la posición en función del tiempo:</p>
+
+      <div class="formula-box reveal">
+        <span class="formula-label">Ecuación de posición — M.R.U.</span>
+        $$x(t) = x_0 + v \cdot t$$
+      </div>
+
+      <p class="reveal">Donde $x_0$ es la posición inicial ($t = 0$) y $v$ es la velocidad constante. Esta ecuación describe una función <strong>lineal</strong> en el tiempo.</p>
+
+      <h3 class="subsection reveal">Ecuaciones del M.R.U.</h3>
+
+      <table class="reveal">
+        <thead><tr><th>Magnitud</th><th>Expresión</th><th>Tipo</th></tr></thead>
+        <tbody>
+          <tr><td>Posición</td><td>$x(t) = x_0 + v\,t$</td><td>Lineal en $t$</td></tr>
+          <tr><td>Velocidad</td><td>$v(t) = v = \text{cte}$</td><td>Constante</td></tr>
+          <tr><td>Aceleración</td><td>$a(t) = 0$</td><td>Nula</td></tr>
+          <tr><td>Desplazamiento</td><td>$\Delta x = v \cdot \Delta t$</td><td>Proporcional a $\Delta t$</td></tr>
+        </tbody>
+      </table>
+
+      <div class="nota reveal">
+        <strong>Interpretación gráfica</strong>
+        En el gráfico $x$-$t$: línea recta con pendiente $v$ y ordenada al origen $x_0$.<br>
+        En el gráfico $v$-$t$: línea horizontal (velocidad constante).<br>
+        En el gráfico $a$-$t$: línea horizontal en $a = 0$.
+      </div>
+    </div>
+
+    <div>
+      <div class="canvas-wrap reveal">
+        <div class="canvas-label">▶ Simulación M.R.U.</div>
+        <canvas id="canvas-mru" width="440" height="200"></canvas>
+        <div class="sim-controls">
+          <label>Velocidad $v$ (m/s) <span id="mru-v-val">5</span></label>
+          <input type="range" id="mru-v" min="-12" max="12" value="5" step="0.5">
+          <label>Posición inicial $x_0$ (m) <span id="mru-x0-val">20</span></label>
+          <input type="range" id="mru-x0" min="0" max="80" value="20" step="1">
+          <button class="sim-btn" id="mru-play">▶ Animar</button>
+          <button class="sim-btn secondary" id="mru-reset">⟳ Reiniciar</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrap reveal" style="margin-top:1.5rem;">
+        <div class="canvas-label">▶ Gráfico x(t) — M.R.U.</div>
+        <canvas id="graph-mru" width="440" height="240"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 4. MRUA ===================== -->
+<section class="section" id="mrua">
+  <div class="section-number">— Sección 04</div>
+  <h2 class="section-title">Movimiento Rectilíneo Uniformemente Acelerado</h2>
+
+  <p class="reveal" style="max-width:760px;">El <mark>M.R.U.A.</mark> (también llamado movimiento uniformemente variado) ocurre cuando un objeto se mueve en línea recta con <strong>aceleración constante</strong>. Es el modelo fundamental del movimiento bajo gravedad y fuerzas constantes.</p>
+
+  <div class="content-grid">
+    <div>
+      <div class="def-box reveal">
+        <div class="def-label">Condición del M.R.U.A.</div>
+        <p>La aceleración es constante en módulo, dirección y sentido. En consecuencia, la velocidad cambia linealmente con el tiempo:</p>
+        <div style="text-align:center; margin-top:0.8rem;">$$a = \text{cte} \neq 0$$</div>
+      </div>
+
+      <h3 class="subsection reveal">Derivación de las ecuaciones</h3>
+      <p class="reveal">Partiendo de la definición de aceleración constante e integrando:</p>
+
+      <div class="formula-box reveal">
+        <span class="formula-label">Paso 1 — Velocidad</span>
+        $$a = \frac{dv}{dt} \Rightarrow \int_{v_0}^{v} dv = \int_{0}^{t} a\,dt$$
+        $$\boxed{v(t) = v_0 + a\,t}$$
+      </div>
+
+      <div class="formula-box reveal">
+        <span class="formula-label">Paso 2 — Posición (Ecuación de itinerario)</span>
+        $$v = \frac{dx}{dt} \Rightarrow \int_{x_0}^{x} dx = \int_{0}^{t}(v_0 + at)\,dt$$
+        $$\boxed{x(t) = x_0 + v_0\,t + \tfrac{1}{2}\,a\,t^2}$$
+      </div>
+
+      <div class="formula-box reveal">
+        <span class="formula-label">Ecuación sin tiempo (combinando las anteriores)</span>
+        $$\boxed{v^2 = v_0^2 + 2a\,\Delta x}$$
+      </div>
+
+      <h3 class="subsection reveal">Tabla de ecuaciones M.R.U.A.</h3>
+      <table class="reveal">
+        <thead><tr><th>Ecuación</th><th>Variables</th><th>Variable ausente</th></tr></thead>
+        <tbody>
+          <tr><td>$v = v_0 + at$</td><td>$v, v_0, a, t$</td><td>$\Delta x$</td></tr>
+          <tr><td>$x = x_0 + v_0 t + \frac{1}{2}at^2$</td><td>$x, x_0, v_0, a, t$</td><td>$v$</td></tr>
+          <tr><td>$v^2 = v_0^2 + 2a\,\Delta x$</td><td>$v, v_0, a, \Delta x$</td><td>$t$</td></tr>
+          <tr><td>$\Delta x = \frac{v_0 + v}{2}\cdot t$</td><td>$\Delta x, v, v_0, t$</td><td>$a$</td></tr>
+        </tbody>
+      </table>
+
+      <div class="nota reveal">
+        <strong>Interpretación gráfica</strong>
+        Gráfico $v$-$t$: línea recta con pendiente $a$, ordenada al origen $v_0$.<br>
+        Gráfico $x$-$t$: parábola de segundo grado.<br>
+        Gráfico $a$-$t$: línea horizontal constante $a$.
+      </div>
+
+      <div class="nota reveal">
+        <strong>Caída libre</strong>
+        El caso especial más importante del M.R.U.A. es la caída libre, donde $a = g \approx 9{,}8\,\text{m/s}^2$ (hacia abajo). Las ecuaciones son idénticas reemplazando $a$ por $g$, con el eje positivo hacia arriba o abajo según convención.
+      </div>
+    </div>
+
+    <div>
+      <div class="canvas-wrap reveal">
+        <div class="canvas-label">▶ Simulación M.R.U.A.</div>
+        <canvas id="canvas-mrua" width="440" height="200"></canvas>
+        <div class="sim-controls">
+          <label>Velocidad inicial $v_0$ (m/s) <span id="mrua-v0-val">0</span></label>
+          <input type="range" id="mrua-v0" min="-10" max="15" value="0" step="0.5">
+          <label>Aceleración $a$ (m/s²) <span id="mrua-a-val">3</span></label>
+          <input type="range" id="mrua-a" min="-8" max="8" value="3" step="0.5">
+          <button class="sim-btn" id="mrua-play">▶ Animar</button>
+          <button class="sim-btn secondary" id="mrua-reset">⟳ Reiniciar</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrap reveal" style="margin-top:1.5rem;">
+        <div class="canvas-label">▶ Gráfico x(t) y v(t) — M.R.U.A.</div>
+        <canvas id="graph-mrua" width="440" height="300"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPARACIÓN MRU vs MRUA -->
+  <div style="margin-top:4rem;">
+    <h3 class="subsection reveal">Comparación M.R.U. vs M.R.U.A.</h3>
+    <table class="reveal">
+      <thead>
+        <tr><th>Característica</th><th>M.R.U.</th><th>M.R.U.A.</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Aceleración</td><td>$a = 0$</td><td>$a = \text{cte} \neq 0$</td></tr>
+        <tr><td>Velocidad</td><td>$v = \text{cte}$</td><td>$v = v_0 + at$ (varía linealmente)</td></tr>
+        <tr><td>Posición $x(t)$</td><td>Función lineal</td><td>Función cuadrática (parábola)</td></tr>
+        <tr><td>Gráfico $v$-$t$</td><td>Horizontal</td><td>Línea recta inclinada</td></tr>
+        <tr><td>Gráfico $x$-$t$</td><td>Línea recta</td><td>Parábola</td></tr>
+        <tr><td>Ejemplo</td><td>Auto en autopista a crucero</td><td>Caída libre, frenada</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <p>Cinemática — Física Clásica &nbsp;|&nbsp; Basado en el currículo MINEDUC &nbsp;|&nbsp; Todos los derechos reservados</p>
+</footer>
+
+<script>
+// ===========================
+// UTILITIES
+// ===========================
+function lerp(a, b, t) { return a + (b - a) * t; }
+
+// ===========================
+// SCROLL REVEAL
+// ===========================
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      if (e.target.classList.contains('timeline-item')) e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal, .timeline-item').forEach(el => observer.observe(el));
+
+// ===========================
+// HERO CANVAS — Particle wave
+// ===========================
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [], t = 0;
+
+  function resize() {
+    W = canvas.width = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+
+  for (let i = 0; i < 60; i++) {
+    particles.push({
+      x: Math.random(),
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.3 + Math.random() * 0.7,
+      size: 2 + Math.random() * 3
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    t += 0.01;
+
+    // Draw wave line
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(200,134,10,0.25)';
+    ctx.lineWidth = 1.5;
+    for (let x = 0; x <= W; x += 2) {
+      const y = H/2 + Math.sin(x * 0.015 + t * 2) * 30 + Math.sin(x * 0.008 - t) * 18;
+      x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(200,134,10,0.1)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= W; x += 2) {
+      const y = H/2 + Math.sin(x * 0.01 + t * 1.5 + 1) * 20 + Math.sin(x * 0.02 - t * 2) * 12;
+      x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    particles.forEach(p => {
+      const px = (p.x + t * p.speed * 0.005) % 1;
+      const py = 0.5 + Math.sin(px * Math.PI * 4 + p.phase + t * p.speed) * 0.3;
+      ctx.beginPath();
+      ctx.arc(px * W, py * H, p.size * 0.5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(200,134,10,${0.15 + Math.sin(t + p.phase) * 0.1})`;
+      ctx.fill();
+    });
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ===========================
+// CANVAS TRAYECTORIA
+// ===========================
+(function() {
+  const canvas = document.getElementById('canvas-trayectoria');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = 440, H = 320;
+
+  function draw(progress) {
+    ctx.clearRect(0, 0, W, H);
+
+    // Grid
+    ctx.strokeStyle = 'rgba(13,13,13,0.06)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= W; x += 40) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+    for (let y = 0; y <= H; y += 40) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+    // Define path: curvy route
+    const path = [
+      [60, 260], [120, 180], [160, 200], [220, 120], [280, 160], [320, 100], [380, 160]
+    ];
+
+    const totalSegs = path.length - 1;
+    const drawn = Math.floor(progress * totalSegs);
+    const frac = (progress * totalSegs) % 1;
+
+    // Draw trajectory (dashed)
+    ctx.beginPath();
+    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = 'rgba(13,13,13,0.2)';
+    ctx.lineWidth = 1.5;
+    ctx.moveTo(path[0][0], path[0][1]);
+    for (let i = 1; i < path.length; i++) ctx.lineTo(path[i][0], path[i][1]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Draw animated path
+    ctx.beginPath();
+    ctx.strokeStyle = '#c8860a';
+    ctx.lineWidth = 2.5;
+    ctx.moveTo(path[0][0], path[0][1]);
+    for (let i = 1; i <= drawn; i++) ctx.lineTo(path[i][0], path[i][1]);
+    if (drawn < totalSegs) {
+      const px = lerp(path[drawn][0], path[drawn+1][0], frac);
+      const py = lerp(path[drawn][1], path[drawn+1][1], frac);
+      ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Current position dot
+    let curX, curY;
+    if (progress >= 1) { curX = path[path.length-1][0]; curY = path[path.length-1][1]; }
+    else { curX = lerp(path[drawn][0], path[drawn+1] ? path[drawn+1][0] : path[drawn][0], frac); curY = lerp(path[drawn][1], path[drawn+1] ? path[drawn+1][1] : path[drawn][1], frac); }
+
+    ctx.beginPath();
+    ctx.arc(curX, curY, 7, 0, Math.PI * 2);
+    ctx.fillStyle = '#c8860a';
+    ctx.fill();
+
+    // Start point
+    ctx.beginPath();
+    ctx.arc(path[0][0], path[0][1], 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#1a4a7a';
+    ctx.fill();
+    ctx.fillStyle = '#1a4a7a';
+    ctx.font = '12px JetBrains Mono, monospace';
+    ctx.fillText('A (inicio)', path[0][0] + 10, path[0][1] - 10);
+
+    if (progress >= 1) {
+      // Displacement arrow
+      ctx.beginPath();
+      ctx.strokeStyle = '#1a5c2a';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([]);
+      ctx.moveTo(path[0][0], path[0][1]);
+      ctx.lineTo(path[path.length-1][0], path[path.length-1][1]);
+      ctx.stroke();
+
+      // Arrow head
+      const ang = Math.atan2(path[path.length-1][1]-path[0][1], path[path.length-1][0]-path[0][0]);
+      ctx.fillStyle = '#1a5c2a';
+      ctx.beginPath();
+      ctx.moveTo(path[path.length-1][0], path[path.length-1][1]);
+      ctx.lineTo(path[path.length-1][0] - 12*Math.cos(ang-0.35), path[path.length-1][1] - 12*Math.sin(ang-0.35));
+      ctx.lineTo(path[path.length-1][0] - 12*Math.cos(ang+0.35), path[path.length-1][1] - 12*Math.sin(ang+0.35));
+      ctx.closePath(); ctx.fill();
+
+      // End label
+      ctx.fillStyle = '#1a4a7a';
+      ctx.fillText('B (fin)', path[path.length-1][0] + 10, path[path.length-1][1] - 10);
+
+      // Legend
+      ctx.font = '12px JetBrains Mono, monospace';
+      ctx.fillStyle = '#c8860a';
+      ctx.fillText('— Distancia recorrida (d)', 14, H - 44);
+      ctx.fillStyle = '#1a5c2a';
+      ctx.fillText('— Desplazamiento |Δr|', 14, H - 26);
+    }
+  }
+
+  let prog = 0, anim;
+  function animate() {
+    prog += 0.006;
+    if (prog > 1.3) { prog = 0; }
+    draw(Math.min(prog, 1));
+    anim = requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+// ===========================
+// GALILEO SIMULATION
+// ===========================
+(function() {
+  const canvas = document.getElementById('canvas-galileo');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = 440, H = 340;
+  let vTrain = 20, vPerson = 2;
+  let trainX = -80, personOffset = 40;
+  let playing = false, animId;
+
+  const vtSlider = document.getElementById('vt-slider');
+  const vpSlider = document.getElementById('vp-slider');
+  const vtVal    = document.getElementById('vt-val');
+  const vpVal    = document.getElementById('vp-val');
+
+  vtSlider.oninput = () => { vTrain = +vtSlider.value; vtVal.textContent = vTrain; drawGalileo(); };
+  vpSlider.oninput = () => { vPerson = +vpSlider.value; vpVal.textContent = vPerson; drawGalileo(); };
+
+  document.getElementById('galileo-play').onclick = () => { playing = !playing; document.getElementById('galileo-play').textContent = playing ? '⏸ Pausa' : '▶ Animar'; if (playing) loopG(); else cancelAnimationFrame(animId); };
+  document.getElementById('galileo-reset').onclick = () => { trainX = -80; personOffset = 40; playing = false; document.getElementById('galileo-play').textContent = '▶ Animar'; cancelAnimationFrame(animId); drawGalileo(); };
+
+  function loopG() {
+    const dt = 0.015;
+    trainX += vTrain * dt * 3;
+    personOffset += vPerson * dt * 3;
+    if (trainX > W + 100) trainX = -80;
+    if (personOffset > 180) personOffset = -20;
+    if (personOffset < -20) personOffset = 180;
+    drawGalileo();
+    animId = requestAnimationFrame(loopG);
+  }
+
+  function drawGalileo() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Background sky
+    const sky = ctx.createLinearGradient(0,0,0,H);
+    sky.addColorStop(0, '#dce8f5');
+    sky.addColorStop(1, '#f5f0e8');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Ground
+    ctx.fillStyle = '#1a5c2a';
+    ctx.fillRect(0, 250, W, 8);
+    ctx.fillStyle = 'rgba(245,240,232,0.4)';
+    ctx.fillRect(0, 258, W, H-258);
+
+    // Rails
+    ctx.fillStyle = '#555';
+    ctx.fillRect(0, 200, W, 5);
+    ctx.fillStyle = '#888';
+    for (let x = (trainX % 40); x < W; x += 40) {
+      ctx.fillRect(x, 198, 4, 9);
+    }
+
+    // TRAIN
+    const tx = trainX % (W + 200) - 80;
+    ctx.fillStyle = '#1a4a7a';
+    ctx.fillRect(tx, 140, 200, 60);
+    ctx.fillStyle = '#2d6bb0';
+    ctx.fillRect(tx + 10, 150, 40, 30);
+    ctx.fillRect(tx + 60, 150, 40, 30);
+    ctx.fillRect(tx + 110, 150, 40, 30);
+    // Wheels
+    [30, 80, 140, 170].forEach(d => {
+      ctx.beginPath();
+      ctx.arc(tx + d, 202, 12, 0, Math.PI*2);
+      ctx.fillStyle = '#333'; ctx.fill();
+      ctx.beginPath();
+      ctx.arc(tx + d, 202, 5, 0, Math.PI*2);
+      ctx.fillStyle = '#888'; ctx.fill();
+    });
+
+    // PERSON on train
+    const px = tx + Math.max(10, Math.min(personOffset, 160));
+    // Body
+    ctx.fillStyle = '#c8860a';
+    ctx.beginPath(); ctx.arc(px, 152, 9, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#e8a820';
+    ctx.fillRect(px-7, 161, 14, 22);
+    ctx.fillRect(px-7, 183, 6, 14);
+    ctx.fillRect(px+1, 183, 6, 14);
+
+    // Observer on ground
+    ctx.fillStyle = '#b83232';
+    ctx.beginPath(); ctx.arc(30, 235, 9, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#c04040';
+    ctx.fillRect(23, 244, 14, 22);
+
+    // Labels
+    ctx.font = 'bold 11px JetBrains Mono, monospace';
+    ctx.fillStyle = '#1a4a7a';
+    ctx.fillText(`v_tren = ${vTrain} m/s`, tx + 5, 136);
+
+    ctx.fillStyle = '#c8860a';
+    ctx.fillText(`v_persona/tren = ${vPerson} m/s`, Math.max(5, Math.min(tx+px-30, W-180)), 126);
+
+    ctx.fillStyle = '#b83232';
+    ctx.fillText('Observador', 12, 295);
+
+    ctx.fillStyle = '#333';
+    ctx.font = '12px Crimson Pro, serif';
+    ctx.fillText(`v_persona/suelo = ${vTrain + vPerson} m/s`, 5, H - 12);
+  }
+  drawGalileo();
+})();
+
+// ===========================
+// MRU SIMULATION
+// ===========================
+(function() {
+  const canvas = document.getElementById('canvas-mru');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = 440, H = 200;
+  let v = 5, x0 = 20, x = 20, t = 0;
+  let playing = false, animId, trailPoints = [];
+
+  const vSlider  = document.getElementById('mru-v');
+  const x0Slider = document.getElementById('mru-x0');
+  const vVal     = document.getElementById('mru-v-val');
+  const x0Val    = document.getElementById('mru-x0-val');
+
+  vSlider.oninput  = () => { v = +vSlider.value;  vVal.textContent  = v;  };
+  x0Slider.oninput = () => { x0 = +x0Slider.value; x0Val.textContent = x0; reset(); };
+
+  document.getElementById('mru-play').onclick  = () => { playing = !playing; document.getElementById('mru-play').textContent = playing ? '⏸ Pausa' : '▶ Animar'; if (playing) loop(); else cancelAnimationFrame(animId); };
+  document.getElementById('mru-reset').onclick = reset;
+
+  function reset() { x = x0; t = 0; trailPoints = []; playing = false; document.getElementById('mru-play').textContent = '▶ Animar'; cancelAnimationFrame(animId); draw(); drawGraphMRU(); }
+
+  function loop() {
+    const dt = 0.05;
+    t += dt; x = x0 + v * t;
+    if (x > 105 || x < -5) { x = x0; t = 0; trailPoints = []; }
+    trailPoints.push({x, t});
+    if (trailPoints.length > 200) trailPoints.shift();
+    draw(); drawGraphMRU();
+    animId = requestAnimationFrame(loop);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    // Road
+    ctx.fillStyle = '#ddd';
+    ctx.fillRect(0, 80, W, 40);
+    ctx.fillStyle = '#fff';
+    ctx.setLineDash([20, 15]);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, 100); ctx.lineTo(W, 100); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Scale marks
+    ctx.fillStyle = 'rgba(13,13,13,0.5)';
+    ctx.font = '10px JetBrains Mono, monospace';
+    for (let i = 0; i <= 100; i += 10) {
+      const px = (i/100)*W;
+      ctx.fillRect(px, 125, 1, 6);
+      ctx.fillText(i, px-8, 142);
+    }
+    ctx.fillText('x (m)', W-30, 142);
+
+    // Car (rect + wheels)
+    const carX = (x/100)*W;
+    ctx.fillStyle = '#1a4a7a';
+    ctx.fillRect(carX-22, 67, 44, 20);
+    ctx.fillStyle = '#2d6bb0';
+    ctx.fillRect(carX-14, 59, 28, 16);
+    [[-12, 87],[12, 87]].forEach(([dx,dy]) => {
+      ctx.beginPath(); ctx.arc(carX+dx, dy, 7, 0, Math.PI*2); ctx.fillStyle='#333'; ctx.fill();
+      ctx.beginPath(); ctx.arc(carX+dx, dy, 3, 0, Math.PI*2); ctx.fillStyle='#888'; ctx.fill();
+    });
+
+    // Info
+    ctx.fillStyle = '#c8860a';
+    ctx.font = 'bold 12px JetBrains Mono, monospace';
+    ctx.fillText(`x = ${x.toFixed(1)} m`, 8, 18);
+    ctx.fillText(`v = ${v} m/s`, 8, 34);
+    ctx.fillText(`t = ${t.toFixed(1)} s`, 8, 50);
+  }
+
+  function drawGraphMRU() {
+    const gc = document.getElementById('graph-mru');
+    if (!gc) return;
+    const gctx = gc.getContext('2d');
+    const GW = 440, GH = 240;
+    gctx.clearRect(0, 0, GW, GH);
+
+    const pad = {l:50, r:20, t:20, b:40};
+    const W2 = GW-pad.l-pad.r, H2 = GH-pad.t-pad.b;
+
+    // Grid
+    gctx.strokeStyle = 'rgba(13,13,13,0.06)';
+    gctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const y = pad.t + H2 - (i/5)*H2;
+      gctx.beginPath(); gctx.moveTo(pad.l, y); gctx.lineTo(pad.l+W2, y); gctx.stroke();
+      gctx.fillStyle = 'rgba(13,13,13,0.4)';
+      gctx.font = '10px JetBrains Mono, monospace';
+      gctx.fillText((i*20).toString(), pad.l-30, y+4);
+    }
+
+    // Axes
+    gctx.strokeStyle = '#0d0d0d';
+    gctx.lineWidth = 1.5;
+    gctx.beginPath(); gctx.moveTo(pad.l, pad.t); gctx.lineTo(pad.l, pad.t+H2); gctx.lineTo(pad.l+W2, pad.t+H2); gctx.stroke();
+
+    // Labels
+    gctx.fillStyle = '#0d0d0d';
+    gctx.font = '11px JetBrains Mono, monospace';
+    gctx.save(); gctx.translate(14, pad.t+H2/2); gctx.rotate(-Math.PI/2); gctx.textAlign='center'; gctx.fillText('x (m)', 0, 0); gctx.restore();
+    gctx.textAlign = 'center';
+    gctx.fillText('t (s)', pad.l+W2/2, GH-6);
+
+    // Plot predicted line
+    gctx.strokeStyle = 'rgba(200,134,10,0.3)';
+    gctx.lineWidth = 1.5;
+    gctx.setLineDash([4,4]);
+    gctx.beginPath();
+    for (let ti = 0; ti <= 20; ti += 0.5) {
+      const xi = x0 + v * ti;
+      const px = pad.l + (ti/20)*W2;
+      const py = pad.t + H2 - (Math.max(0, Math.min(xi,100))/100)*H2;
+      ti === 0 ? gctx.moveTo(px, py) : gctx.lineTo(px, py);
+    }
+    gctx.stroke();
+    gctx.setLineDash([]);
+
+    // Plot trail
+    if (trailPoints.length > 1) {
+      gctx.strokeStyle = '#c8860a';
+      gctx.lineWidth = 2.5;
+      gctx.beginPath();
+      trailPoints.forEach((p, i) => {
+        const px = pad.l + (p.t/20)*W2;
+        const py = pad.t + H2 - (Math.max(0, Math.min(p.x,100))/100)*H2;
+        i === 0 ? gctx.moveTo(px, py) : gctx.lineTo(px, py);
+      });
+      gctx.stroke();
+    }
+
+    // Current point
+    const cpx = pad.l + (t/20)*W2;
+    const cpy = pad.t + H2 - (Math.max(0, Math.min(x,100))/100)*H2;
+    gctx.beginPath(); gctx.arc(cpx, cpy, 5, 0, Math.PI*2); gctx.fillStyle='#c8860a'; gctx.fill();
+  }
+
+  draw(); drawGraphMRU();
+})();
+
+// ===========================
+// MRUA SIMULATION
+// ===========================
+(function() {
+  const canvas = document.getElementById('canvas-mrua');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = 440, H = 200;
+  let v0 = 0, a = 3, x = 20, v_cur = 0, t = 0;
+  let playing = false, animId, trailPoints = [];
+
+  const v0Slider = document.getElementById('mrua-v0');
+  const aSlider  = document.getElementById('mrua-a');
+  const v0Val    = document.getElementById('mrua-v0-val');
+  const aVal     = document.getElementById('mrua-a-val');
+
+  v0Slider.oninput = () => { v0 = +v0Slider.value; v0Val.textContent = v0; reset(); };
+  aSlider.oninput  = () => { a  = +aSlider.value;  aVal.textContent  = a;  };
+
+  document.getElementById('mrua-play').onclick  = () => { playing = !playing; document.getElementById('mrua-play').textContent = playing ? '⏸ Pausa' : '▶ Animar'; if (playing) loop(); else cancelAnimationFrame(animId); };
+  document.getElementById('mrua-reset').onclick = reset;
+
+  function reset() { x = 20; v_cur = v0; t = 0; trailPoints = []; playing = false; document.getElementById('mrua-play').textContent = '▶ Animar'; cancelAnimationFrame(animId); draw(); drawGraphMRUA(); }
+
+  function loop() {
+    const dt = 0.04;
+    t += dt;
+    v_cur = v0 + a * t;
+    x = 20 + v0*t + 0.5*a*t*t;
+    if (x > 110 || x < -10) { x = 20; v_cur = v0; t = 0; trailPoints = []; }
+    trailPoints.push({x, t, v: v_cur});
+    if (trailPoints.length > 300) trailPoints.shift();
+    draw(); drawGraphMRUA();
+    animId = requestAnimationFrame(loop);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#ddd';
+    ctx.fillRect(0, 80, W, 40);
+    ctx.fillStyle = '#fff';
+    ctx.setLineDash([20, 15]);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, 100); ctx.lineTo(W, 100); ctx.stroke();
+    ctx.setLineDash([]);
+
+    for (let i = 0; i <= 100; i += 10) {
+      const px = (i/100)*W;
+      ctx.fillStyle = 'rgba(13,13,13,0.5)';
+      ctx.fillRect(px, 125, 1, 6);
+      ctx.font = '10px JetBrains Mono, monospace';
+      ctx.fillText(i, px-8, 142);
+    }
+    ctx.fillText('x (m)', W-30, 142);
+
+    const carX = Math.max(20, Math.min(x/100*W, W-20));
+    // Velocity arrow
+    const vLen = v_cur * 6;
+    if (Math.abs(vLen) > 3) {
+      ctx.strokeStyle = '#b83232';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(carX, 77); ctx.lineTo(carX + vLen, 77); ctx.stroke();
+      const dir = vLen > 0 ? 1 : -1;
+      ctx.fillStyle = '#b83232';
+      ctx.beginPath(); ctx.moveTo(carX + vLen, 77); ctx.lineTo(carX + vLen - 8*dir, 72); ctx.lineTo(carX + vLen - 8*dir, 82); ctx.closePath(); ctx.fill();
+    }
+
+    ctx.fillStyle = '#c8860a';
+    ctx.fillRect(carX-22, 67, 44, 20);
+    ctx.fillStyle = '#e8a820';
+    ctx.fillRect(carX-14, 59, 28, 16);
+    [[-12,87],[12,87]].forEach(([dx,dy]) => {
+      ctx.beginPath(); ctx.arc(carX+dx, dy, 7, 0, Math.PI*2); ctx.fillStyle='#333'; ctx.fill();
+      ctx.beginPath(); ctx.arc(carX+dx, dy, 3, 0, Math.PI*2); ctx.fillStyle='#888'; ctx.fill();
+    });
+
+    ctx.fillStyle = '#c8860a';
+    ctx.font = 'bold 12px JetBrains Mono, monospace';
+    ctx.fillText(`x = ${x.toFixed(1)} m`, 8, 18);
+    ctx.fillText(`v = ${v_cur.toFixed(1)} m/s`, 8, 34);
+    ctx.fillText(`a = ${a} m/s²`, 8, 50);
+    ctx.fillText(`t = ${t.toFixed(1)} s`, 120, 18);
+  }
+
+  function drawGraphMRUA() {
+    const gc = document.getElementById('graph-mrua');
+    if (!gc) return;
+    const gctx = gc.getContext('2d');
+    const GW = 440, GH = 300;
+    gctx.clearRect(0, 0, GW, GH);
+
+    const half = GH / 2;
+
+    function drawSubgraph(yOff, label, color, getData) {
+      const pad = {l:50, r:20, t:12, b:24};
+      const W2 = GW-pad.l-pad.r, H2 = half-pad.t-pad.b;
+
+      // Axes
+      gctx.strokeStyle = '#0d0d0d'; gctx.lineWidth = 1.5;
+      gctx.beginPath();
+      gctx.moveTo(pad.l, yOff+pad.t); gctx.lineTo(pad.l, yOff+pad.t+H2);
+      gctx.lineTo(pad.l+W2, yOff+pad.t+H2); gctx.stroke();
+
+      // Labels
+      gctx.fillStyle = color;
+      gctx.font = 'bold 10px JetBrains Mono, monospace';
+      gctx.save(); gctx.translate(12, yOff+pad.t+H2/2); gctx.rotate(-Math.PI/2); gctx.textAlign='center'; gctx.fillText(label, 0, 0); gctx.restore();
+
+      gctx.strokeStyle = 'rgba(0,0,0,0.05)'; gctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const gy = yOff + pad.t + H2 - (g/4)*H2;
+        gctx.beginPath(); gctx.moveTo(pad.l, gy); gctx.lineTo(pad.l+W2, gy); gctx.stroke();
+      }
+
+      if (trailPoints.length > 1) {
+        gctx.strokeStyle = color; gctx.lineWidth = 2;
+        gctx.beginPath();
+        const vals = trailPoints.map(p => getData(p));
+        const minV = Math.min(...vals), maxV = Math.max(...vals);
+        const range = Math.max(Math.abs(maxV-minV), 1);
+        trailPoints.forEach((p, i) => {
+          const px = pad.l + (p.t/Math.max(t+0.5,1))*W2;
+          const norm = (getData(p)-minV)/range;
+          const py = yOff + pad.t + H2 - norm*H2;
+          i===0 ? gctx.moveTo(px,py) : gctx.lineTo(px,py);
+        });
+        gctx.stroke();
+      }
+    }
+
+    drawSubgraph(0, 'x (m)', '#c8860a', p => p.x);
+    drawSubgraph(half, 'v (m/s)', '#1a4a7a', p => p.v);
+
+    // Divider
+    gctx.strokeStyle = 'rgba(13,13,13,0.1)'; gctx.lineWidth = 1;
+    gctx.beginPath(); gctx.moveTo(0, half); gctx.lineTo(GW, half); gctx.stroke();
+
+    gctx.font = '10px JetBrains Mono, monospace';
+    gctx.fillStyle = '#c8860a';
+    gctx.fillText('Posición x(t)', 54, 22);
+    gctx.fillStyle = '#1a4a7a';
+    gctx.fillText('Velocidad v(t)', 54, half+22);
+  }
+
+  draw(); drawGraphMRUA();
+})();
+</script>
+</body>
+</html>
